@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--muted:#9aa8c2;--line:#26334b;--accent:#6d7cff;--accent2:#22c7a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1a2850 0,transparent 42%),var(--bg);color:#f4f7ff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:34px}.brand{font-weight:900;font-size:22px;letter-spacing:.3px}.brand span{color:#8793ff}.pill{border:1px solid #276c61;color:#69e3c8;background:#102a2a;padding:8px 12px;border-radius:99px;font-size:12px}
+.hero{text-align:center;margin:24px auto 30px}.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 12px}.hero p{color:var(--muted);margin:0;line-height:1.8}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{background:linear-gradient(160deg,#151f34,#101727);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 60px #0003}.card h2{font-size:17px;margin:0 0 18px}
+label{display:block;font-size:13px;color:#cbd5e8;margin:15px 0 9px}textarea,select,input{width:100%;background:#0b1221;border:1px solid #2b3851;border-radius:12px;color:#fff;padding:13px;font:inherit;outline:none}textarea{min-height:130px;resize:vertical;line-height:1.7}textarea:focus,select:focus{border-color:#7d89ff}
+.models{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.model{border:1px solid #2b3851;border-radius:13px;padding:13px;background:#0d1525;cursor:pointer;text-align:right;color:#eaf0ff}.model small{display:block;color:var(--muted);margin-top:5px}.model.active{border-color:#8992ff;background:#1b2450;box-shadow:inset 0 0 0 1px #8992ff}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.range{display:flex;gap:8px;flex-wrap:wrap}.duration{border:1px solid #2b3851;background:#0b1221;color:#dce5ff;border-radius:10px;padding:9px 13px;cursor:pointer}.duration.active{background:#28336d;border-color:#8793ff}
+.actions{display:flex;gap:10px;margin-top:20px}.btn{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(100deg,#6574ff,#8a65ff);color:white;flex:1}.secondary{background:#202c43;color:#dce5ff}.note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:14px}
+.preview{min-height:310px;border:1px dashed #3a4967;border-radius:16px;background:linear-gradient(145deg,#101a2c,#0b1220);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);line-height:1.8}.preview strong{display:block;color:#eaf0ff;font-size:16px;margin-bottom:8px}.status{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#33251a;color:#ffd59b;font-size:13px;line-height:1.8}.foot{text-align:center;color:#75839d;font-size:12px;margin-top:24px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.top{margin-bottom:24px}.card{padding:17px}.preview{min-height:220px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">AI <span>VIDEO</span> STUDIO</div><div class="pill">نسخة تأسيسية • مجانية</div></header>
+<section class="hero"><h1>حوّل خيالك إلى فيديو</h1><p>اكتب فكرتك، اختار نموذج التوليد، وحدد مدة الفيديو.<br>الواجهة جاهزة، وربط التوليد الحقيقي هيكون من خلال خدمة API آمنة.</p></section>
+<div class="layout">
+<section class="card">
+<h2>إنشاء فيديو جديد</h2>
+<label for="prompt">وصف الفيديو</label>
+<textarea id="prompt" placeholder="مثال: لقطة سينمائية واقعية لشارع في القاهرة وقت الغروب، حركة كاميرا سلسة وإضاءة احترافية..."></textarea>
+<label>اختار نموذج الذكاء الاصطناعي</label>
+<div class="models" id="models">
+<button class="model active" data-model="kling">Kling <small>يتطلب ربط API</small></button>
+<button class="model" data-model="seedance">Seedance <small>يتطلب ربط API</small></button>
+<button class="model" data-model="veo">Google Veo <small>يتطلب ربط API</small></button>
+<button class="model" data-model="other">نموذج آخر <small>قابل للإضافة</small></button>
+</div>
+<label>مدة الفيديو</label>
+<div class="range" id="durations">
+<button class="duration" data-sec="5">5 ثواني</button><button class="duration" data-sec="10">10 ثواني</button><button class="duration active" data-sec="15">15 ثانية</button><button class="duration" data-sec="30">30 ثانية</button><button class="duration" data-sec="45">45 ثانية</button>
+</div>
+<label for="mode">نوع التوليد</label><select id="mode"><option value="text">تحويل نص إلى فيديو</option><option value="image">تحويل صورة إلى فيديو (سيُضاف رفع الصور عند ربط المحرك)</option></select>
+<div class="actions"><button class="btn primary" id="generate">تجهيز الفيديو</button><button class="btn secondary" id="clear">مسح</button></div>
+<div class="status" id="status"></div>
+<p class="note">تنبيه: هذه نسخة واجهة أولية وليست متصلة بمحركات Kling أو Seedance أو Veo بعد. لن نعرض فيديو وهميًا أو ندّعي نجاح التوليد. التوليد الحقيقي يحتاج حساب API وخادمًا يحفظ مفاتيح الخدمة بأمان، وقد تكون هناك حدود مجانية حسب المزود.</p>
+</section>
+<aside class="card">
+<h2>معاينة الفيديو</h2>
+<div class="preview" id="preview"><div><strong>مساحة عرض الفيديو</strong>بعد ربط محرك توليد حقيقي، سيظهر الفيديو هنا مع زر تشغيل وتنزيل.</div></div>
+<div class="note">الهدف: منصة واحدة، واجهة عربية بسيطة، وحد أقصى للمدة 45 ثانية مع توضيح حدود الاستخدام المجاني لكل مزود.</div>
+</aside>
+</div>
+<div class="foot">AI Video Studio • Prototype 0.1</div>
+</div>
+<script>
+let model='kling',seconds=15;
+document.querySelectorAll('.model').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.model').forEach(x=>x.classList.remove('active'));b.classList.add('active');model=b.dataset.model}));
+document.querySelectorAll('.duration').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.duration').forEach(x=>x.classList.remove('active'));b.classList.add('active');seconds=Number(b.dataset.sec)}));
+const status=document.getElementById('status');
+document.getElementById('generate').addEventListener('click',()=>{const p=document.getElementById('prompt').value.trim();status.style.display='block';status.textContent=p?`تم تجهيز طلبك محليًا: ${model} • ${seconds} ثانية. لم يبدأ التوليد؛ يلزم توصيل API حقيقي من الخادم أولًا.`:'اكتب وصف الفيديو الأول.'});
+document.getElementById('clear').addEventListener('click',()=>{document.getElementById('prompt').value='';status.style.display='none';document.getElementById('preview').innerHTML='<div><strong>مساحة عرض الفيديو</strong>بعد ربط محرك توليد حقيقي، سيظهر الفيديو هنا مع زر تشغيل وتنزيل.</div>'});
+</script>
+</body></html>
